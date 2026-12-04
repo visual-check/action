@@ -37,6 +37,7 @@ The project's own `@visual-check/cli`, resolved from `working-directory`, so you
 | `consistency`       | `false`                  | Runs only the consistency check (`--consistency`)                                                                                                                            |
 | `working-directory` | `.`                      | Where the CLI runs and the config search starts                                                                                                                              |
 | `args`              |                          | Extra CLI arguments, such as `--workers 2`. Split as a shell would, without expanding anything                                                                               |
+| `artifact-suffix`   |                          | Added to the artifact's name as `-<suffix>`, so calls in one workflow run don't overwrite each other's reports                                                               |
 | `retention-days`    | The repository's setting | How long to keep the report's artifact                                                                                                                                       |
 
 With no selection input, a CI run covers every story.
@@ -53,7 +54,7 @@ With no selection input, a CI run covers every story.
 
 On exit 1 or 2, the Action:
 
-1. uploads `.visual-check/report/` (`report.json` and the images) as one artifact, named `visual-check-report[-<storybook>][-<k>-of-<n>]`, or `visual-check-consistency[-<storybook>]` for the consistency check;
+1. uploads `.visual-check/report/` (`report.json` and the images) as one artifact, named `visual-check-report[-<storybook>][-<k>-of-<n>][-<artifact-suffix>]`, or `visual-check-consistency[-<storybook>][-<artifact-suffix>]` for the consistency check;
 2. appends the artifact's link to the step summary the CLI wrote;
 3. ends the job log, where a failed check's Details opens, with the run summary's link and the artifact's;
 4. exits with the CLI's code.
@@ -90,6 +91,7 @@ A plan job turns `shards` into the matrix. The consistency check runs in a job o
 | `runs-on`           | `ubuntu-24.04`       | The runner every job runs on                                                                                                              |
 | `working-directory` | `.`                  | Where `setup` and the CLI run, and where the config search starts                                                                         |
 | `storybook`         | Every Storybook      | Runs one named Storybook (`--storybook`)                                                                                                  |
+| `artifact-suffix`   |                      | Added to every report artifact's name, as for the Action, when the run calls this workflow more than once                                 |
 | `repository`        | The run's repository | The repository every job checks out, as `owner/name`. Another repository is checked out at its default branch                             |
 | `ref`               |                      | The branch, tag or commit of `repository` every job checks out. Empty checks out the run's commit, or another repository's default branch |
 | `artifact`          |                      | An artifact of this run that every job downloads into `$RUNNER_TEMP/<name>` before `setup`, such as files an earlier job built            |

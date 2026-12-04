@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { constants } from 'node:os'
 import { resolve } from 'node:path'
 import { cliProblemOf, findCli, installCommandOf, packageManagerOf } from './cli.mjs'
-import { booleanInput, InputError, shardInput, splitArgs } from './inputs.mjs'
+import { artifactSuffixInput, booleanInput, InputError, shardInput, splitArgs } from './inputs.mjs'
 import { fetchUntilMergeBase } from './merge-base.mjs'
 import { reportFolderOf } from './report-folder.mjs'
 import { runPlanOf } from './run-plan.mjs'
@@ -29,6 +29,7 @@ function main() {
       eventName: environment.GITHUB_EVENT_NAME ?? '',
       storybook: environment.INPUT_STORYBOOK?.trim() || undefined,
       shard: shardInput(environment.INPUT_SHARD),
+      artifactSuffix: artifactSuffixInput(environment.INPUT_ARTIFACT_SUFFIX),
     })
   } catch (error) {
     if (error instanceof InputError) {

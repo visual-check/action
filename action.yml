@@ -32,6 +32,12 @@ inputs:
     description: Extra CLI arguments, such as --workers 2. Quoted as in a shell; nothing is expanded.
     required: false
     default: ""
+  artifact-suffix:
+    description: >-
+      Added to the report artifact's name as -<suffix>, so calls of the Action in one workflow run, such as one per
+      run of a matrix, don't overwrite each other's reports. It can't contain " : < > | * ? \ / or a line break.
+    required: false
+    default: ""
   retention-days:
     description: Days to keep the report's artifact. Defaults to the repository's setting.
     required: false
@@ -61,6 +67,7 @@ runs:
         INPUT_CONSISTENCY: ${{ inputs.consistency }}
         INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
         INPUT_ARGS: ${{ inputs.args }}
+        INPUT_ARTIFACT_SUFFIX: ${{ inputs.artifact-suffix }}
 
     - id: upload
       if: steps.run.outputs.upload == 'true'

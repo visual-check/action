@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { booleanInput, InputError, shardInput, splitArgs } from '../src/inputs.mjs'
+import { artifactSuffixInput, booleanInput, InputError, shardInput, splitArgs } from '../src/inputs.mjs'
 
 describe('booleanInput', () => {
   it('reads true and false in any case, and empty as false', () => {
@@ -33,6 +33,25 @@ describe('shardInput', () => {
   for (const value of ['0/4', '5/4', '2', '2/', 'a/b', '2/4/6', '-1/4', '1.5/4']) {
     it(`rejects ${value}`, () => {
       assert.throws(() => shardInput(value), InputError)
+    })
+  }
+})
+
+describe('artifactSuffixInput', () => {
+  it('reads the suffix, trimmed', () => {
+    assert.equal(artifactSuffixInput('run-2'), 'run-2')
+    assert.equal(artifactSuffixInput(' ubuntu 24.04 '), 'ubuntu 24.04')
+  })
+
+  it('gives no suffix for an empty value', () => {
+    assert.equal(artifactSuffixInput(''), undefined)
+    assert.equal(artifactSuffixInput('  '), undefined)
+    assert.equal(artifactSuffixInput(undefined), undefined)
+  })
+
+  for (const value of ['a"b', 'a:b', 'a<b', 'a>b', 'a|b', 'a*b', 'a?b', 'a\\b', 'a/b', 'a\nb', 'a\rb']) {
+    it(`rejects ${JSON.stringify(value)}`, () => {
+      assert.throws(() => artifactSuffixInput(value), InputError)
     })
   }
 })

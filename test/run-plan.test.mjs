@@ -22,6 +22,18 @@ describe('artifactNameOf', () => {
     assert.equal(artifactNameOf({ consistency: true }), 'visual-check-consistency')
     assert.equal(artifactNameOf({ consistency: true, storybook: 'web' }), 'visual-check-consistency-web')
   })
+
+  it('adds the suffix last', () => {
+    assert.equal(artifactNameOf({ consistency: false, artifactSuffix: 'run-2' }), 'visual-check-report-run-2')
+    assert.equal(
+      artifactNameOf({ consistency: false, storybook: 'web', shard: { index: 1, total: 6 }, artifactSuffix: 'run-2' }),
+      'visual-check-report-web-1-of-6-run-2',
+    )
+    assert.equal(
+      artifactNameOf({ consistency: true, storybook: 'web', shard: { index: 1, total: 6 }, artifactSuffix: 'run-2' }),
+      'visual-check-consistency-web-run-2',
+    )
+  })
 })
 
 describe('isPullRequestEvent', () => {
@@ -60,6 +72,13 @@ describe('runPlanOf', () => {
 
     assert.deepEqual(plan.args, ['test', '--storybook', 'web', '--consistency'])
     assert.equal(plan.artifactName, 'visual-check-consistency-web')
+  })
+
+  it('names the artifact with the suffix, without changing the arguments', () => {
+    const plan = runPlanOf({ ...none, shard: { index: 1, total: 6 }, artifactSuffix: 'run-2' })
+
+    assert.deepEqual(plan.args, ['test', '--shard', '1/6'])
+    assert.equal(plan.artifactName, 'visual-check-report-1-of-6-run-2')
   })
 
   it('ignores affected outside pull requests, with a note', () => {

@@ -23,6 +23,7 @@ const pullRequestEvents = ['pull_request', 'pull_request_target']
  * @property {string} eventName The event that started the workflow, `GITHUB_EVENT_NAME`.
  * @property {string} [storybook] The `storybook` input, when given.
  * @property {{ index: number, total: number }} [shard] The `shard` input, when given.
+ * @property {string} [artifactSuffix] The `artifact-suffix` input, when given.
  */
 
 /**
@@ -36,14 +37,14 @@ export function isPullRequestEvent(eventName) {
 }
 
 /**
- * Names the report's artifact: `visual-check-report[-<storybook>][-<k>-of-<n>]`, or
- * `visual-check-consistency[-<storybook>]` for the consistency check. The report folder has the same name on every
- * shard and Storybook, so the name tells them apart.
+ * Names the report's artifact: `visual-check-report[-<storybook>][-<k>-of-<n>][-<suffix>]`, or
+ * `visual-check-consistency[-<storybook>][-<suffix>]` for the consistency check. The report folder has the same name
+ * on every shard and Storybook, so the name tells them apart; the suffix tells apart calls in one workflow run.
  *
- * @param {{ consistency: boolean, storybook?: string, shard?: { index: number, total: number } }} options
+ * @param {{ consistency: boolean, storybook?: string, shard?: { index: number, total: number }, artifactSuffix?: string }} options
  * @returns {string}
  */
-export function artifactNameOf({ consistency, storybook, shard }) {
+export function artifactNameOf({ consistency, storybook, shard, artifactSuffix }) {
   const parts = [consistency ? 'visual-check-consistency' : 'visual-check-report']
 
   if (storybook) {
@@ -52,6 +53,10 @@ export function artifactNameOf({ consistency, storybook, shard }) {
 
   if (shard && !consistency) {
     parts.push(`${shard.index}-of-${shard.total}`)
+  }
+
+  if (artifactSuffix) {
+    parts.push(artifactSuffix)
   }
 
   return parts.join('-')
@@ -65,7 +70,7 @@ export function artifactNameOf({ consistency, storybook, shard }) {
  * @param {PlanInputs} inputs
  * @returns {RunPlan}
  */
-export function runPlanOf({ affected, consistency, extraArgs, eventName, storybook, shard }) {
+export function runPlanOf({ affected, consistency, extraArgs, eventName, storybook, shard, artifactSuffix }) {
   const affectedApplies = affected && isPullRequestEvent(eventName)
   const args = [
     'test',
@@ -82,7 +87,7 @@ export function runPlanOf({ affected, consistency, extraArgs, eventName, storybo
 
   return {
     args,
-    artifactName: artifactNameOf({ consistency, storybook, shard }),
+    artifactName: artifactNameOf({ consistency, storybook, shard, artifactSuffix }),
     affected: affectedApplies,
     ...(note ? { note } : {}),
   }

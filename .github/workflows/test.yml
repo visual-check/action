@@ -46,6 +46,12 @@ on:
           own repository, and the default branch of another.
         type: string
         default: ""
+      artifact-suffix:
+        description: >-
+          Added to every report artifact's name as -<suffix>, so calls of this workflow in one workflow run, such as
+          one per run of a matrix, don't overwrite each other's reports.
+        type: string
+        default: ""
       artifact:
         description: >-
           The name of an artifact of this run, such as files an earlier job built, that every job downloads into
@@ -118,6 +124,7 @@ jobs:
           consistency: true
           storybook: ${{ inputs.storybook }}
           working-directory: ${{ inputs.working-directory }}
+          artifact-suffix: ${{ inputs.artifact-suffix }}
 
   shard:
     name: Shard ${{ matrix.shard }} of ${{ strategy.job-total }}
@@ -155,3 +162,4 @@ jobs:
           shard: ${{ matrix.shard }}/${{ strategy.job-total }}
           storybook: ${{ inputs.storybook }}
           working-directory: ${{ inputs.working-directory }}
+          artifact-suffix: ${{ inputs.artifact-suffix }}

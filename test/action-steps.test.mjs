@@ -112,13 +112,14 @@ describe('the run step', () => {
     const result = step('run.mjs', workspace, {
       GITHUB_OUTPUT: outputPath,
       INPUT_SHARD: '2/4',
+      INPUT_ARTIFACT_SUFFIX: 'run-3',
       FAKE_CLI_EXIT: '1',
     })
 
     assert.equal(result.exitCode, 0, result.stderr)
     assert.deepEqual(outputsOf(outputPath), {
       'exit-code': '1',
-      'artifact-name': 'visual-check-report-2-of-4',
+      'artifact-name': 'visual-check-report-2-of-4-run-3',
       'report-dir': join(workspace, '.visual-check', 'report'),
       upload: 'true',
     })

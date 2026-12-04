@@ -57,6 +57,35 @@ export function shardInput(value) {
 }
 
 /**
+ * The characters an artifact's name can't contain, as `actions/upload-artifact` lists them.
+ */
+const invalidArtifactNameCharacters = /[":<>|*?\r\n\\/]/
+
+/**
+ * Reads the `artifact-suffix` input: text added to the report artifact's name, so calls of the Action or the reusable
+ * workflow in one workflow run don't overwrite each other's reports. An empty value gives no suffix.
+ *
+ * @param {string | undefined} value The input's value.
+ * @returns {string | undefined}
+ * @throws {InputError} For a value with a character artifact names can't contain.
+ */
+export function artifactSuffixInput(value) {
+  const text = (value ?? '').trim()
+
+  if (text === '') {
+    return undefined
+  }
+
+  if (invalidArtifactNameCharacters.test(text)) {
+    throw new InputError(
+      `The artifact-suffix input can't contain any of " : < > | * ? \\ / or a line break, since artifact names can't. Got '${value}'.`,
+    )
+  }
+
+  return text
+}
+
+/**
  * Splits the `args` input into arguments as a POSIX shell would, without running one: whitespace separates them,
  * single quotes keep everything up to the next single quote, double quotes keep everything but `\"` and `\\`, which
  * they unescape, and a backslash outside quotes keeps the next character. Nothing is expanded.
