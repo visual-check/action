@@ -74,6 +74,7 @@ jobs:
       - name: Write the projects
         run: |
           node test/fake-project.mjs e2e/pass
+          node test/fake-project.mjs e2e/flaky
           node test/fake-project.mjs e2e/fail
           node test/fake-project.mjs e2e/consistency
           node test/fake-project.mjs e2e/missing none
@@ -95,6 +96,26 @@ jobs:
           test "$EXIT_CODE" = 0
           test -z "$ARTIFACT_URL"
           test -z "$REPORT_DIR"
+
+      - name: A passing run with a flaky snapshot
+        id: flaky
+        uses: ./
+        with:
+          working-directory: e2e/flaky
+          artifact-suffix: flaky-${{ matrix.name }}
+          retention-days: 1
+        env:
+          FAKE_CLI_EXIT: "0"
+          FAKE_CLI_FLAKY: "1"
+      - name: Check it passed and uploaded the report
+        env:
+          EXIT_CODE: ${{ steps.flaky.outputs.exit-code }}
+          ARTIFACT_URL: ${{ steps.flaky.outputs.artifact-url }}
+          REPORT_DIR: ${{ steps.flaky.outputs.report-dir }}
+        run: |
+          test "$EXIT_CODE" = 0
+          [[ "$ARTIFACT_URL" == "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts/"* ]]
+          test -f "$REPORT_DIR/report.json"
 
       - name: A failing shard
         id: fail
