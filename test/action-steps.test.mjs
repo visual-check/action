@@ -125,6 +125,22 @@ describe('the run step', () => {
     })
   })
 
+  it('asks for an upload when a passing run has a flaky snapshot', () => {
+    const { workspace, outputPath } = runner()
+
+    writeFakeProject(workspace)
+
+    const result = step('run.mjs', workspace, { GITHUB_OUTPUT: outputPath, FAKE_CLI_EXIT: '0', FAKE_CLI_FLAKY: '1' })
+
+    assert.equal(result.exitCode, 0, result.stderr)
+    assert.deepEqual(outputsOf(outputPath), {
+      'exit-code': '0',
+      'artifact-name': 'visual-check-report',
+      'report-dir': join(workspace, '.visual-check', 'report'),
+      upload: 'true',
+    })
+  })
+
   it('asks for no upload when an exit 2 left no report', () => {
     const { workspace, outputPath } = runner()
 
@@ -219,6 +235,24 @@ describe('the finish step', () => {
     assert.deepEqual(result.stdout.trimEnd().split('\n'), [
       'Summary: https://github.com/acme/web/actions/runs/123/attempts/1',
       `Report: ${artifactUrl} (artifact visual-check-consistency)`,
+    ])
+  })
+
+  it('links the artifact and exits 0 when a passing run uploaded its report for a flaky snapshot', () => {
+    const { workspace, summaryPath } = runner()
+    const artifactUrl = 'https://github.com/acme/web/actions/runs/123/artifacts/456'
+    const result = step('finish.mjs', workspace, {
+      GITHUB_STEP_SUMMARY: summaryPath,
+      VISUAL_CHECK_EXIT_CODE: '0',
+      VISUAL_CHECK_ARTIFACT_NAME: 'visual-check-report',
+      VISUAL_CHECK_ARTIFACT_URL: artifactUrl,
+    })
+
+    assert.equal(result.exitCode, 0)
+    assert.match(readFileSync(summaryPath, 'utf8'), /\*\*Report:\*\* \[visual-check-report\]\(/)
+    assert.deepEqual(result.stdout.trimEnd().split('\n'), [
+      'Summary: https://github.com/acme/web/actions/runs/123/attempts/1',
+      `Report: ${artifactUrl} (artifact visual-check-report)`,
     ])
   })
 

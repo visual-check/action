@@ -8,11 +8,12 @@ import { fetchUntilMergeBase } from './merge-base.mjs'
 import { reportFolderOf } from './report-folder.mjs'
 import { runPlanOf } from './run-plan.mjs'
 import { setOutput } from './step-output.mjs'
+import { uploadsReport } from './upload.mjs'
 
 /**
  * The Action's first step. It checks the inputs and the installed CLI, fetches the base's history when `affected`
  * applies, and runs the CLI in the working directory. It records the CLI's exit code, the report folder and whether to
- * upload it as step outputs, and exits 0 once the CLI has run, so the upload and the last step run; those exit with the
+ * upload it (on a failure, or when a passing run has a flaky snapshot) as step outputs, and exits 0 once the CLI has run, so the upload and the last step run; those exit with the
  * CLI's code. It exits 1 before running the CLI when an input or the CLI is wrong.
  */
 function main() {
@@ -86,7 +87,7 @@ function main() {
   setOutput(environment, 'exit-code', String(exitCode))
   setOutput(environment, 'artifact-name', plan.artifactName)
   setOutput(environment, 'report-dir', hasReport ? reportFolder : '')
-  setOutput(environment, 'upload', String(hasReport && (exitCode === 1 || exitCode === 2)))
+  setOutput(environment, 'upload', String(uploadsReport(exitCode, reportFolder)))
 
   return 0
 }

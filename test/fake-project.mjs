@@ -4,7 +4,8 @@ import { pathToFileURL } from 'node:url'
 
 /**
  * The fake CLI's bin. It records its arguments in `cli-args.json`, appends a line to the step summary as the real CLI
- * does, leaves a report folder beside the config unless it passes, and exits with `FAKE_CLI_EXIT`, 0 by default. When
+ * does, leaves a report folder beside the config unless it passes, and exits with `FAKE_CLI_EXIT`, 0 by default. With
+ * `FAKE_CLI_FLAKY` set to a count, its report lists that many flaky snapshots, and it leaves one even when it passes. When
  * `FAKE_CLI_EXPECT` is set, a regular expression for the arguments joined by spaces, arguments that don't match exit 2
  * instead.
  */
@@ -28,11 +29,13 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## visual-check (fake CLI)\\n\\nexit ' + exitCode)
 }
 
-if (exitCode !== 0 && process.env.FAKE_CLI_NO_REPORT !== 'true') {
+const flaky = Number(process.env.FAKE_CLI_FLAKY ?? '0')
+
+if ((exitCode !== 0 || flaky > 0) && process.env.FAKE_CLI_NO_REPORT !== 'true') {
   const report = join(project, '.visual-check', 'report')
 
   mkdirSync(join(report, 'images'), { recursive: true })
-  writeFileSync(join(report, 'report.json'), JSON.stringify({ version: 1, exitCode }))
+  writeFileSync(join(report, 'report.json'), JSON.stringify({ version: 1, exitCode, counts: { flaky } }))
 }
 
 console.log('fake visual-check exits ' + exitCode)

@@ -1,5 +1,5 @@
 name: visual-check
-description: Run the project's visual-check CLI, and upload the report when snapshots differ from their baselines.
+description: Run the project's visual-check CLI, and upload the report when snapshots differ from their baselines or are flaky.
 author: visual-check
 branding:
   icon: eye

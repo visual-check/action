@@ -1,6 +1,6 @@
 # visual-check Action
 
-Runs your project's [visual-check](https://github.com/visual-check/visual-check) CLI in GitHub Actions. When snapshots differ from their baselines, or the run stops on an error, it uploads the report as an artifact and links it from the step summary and the job log's last lines.
+Runs your project's [visual-check](https://github.com/visual-check/visual-check) CLI in GitHub Actions. When snapshots differ from their baselines, the run stops on an error, or a snapshot is flaky, it uploads the report as an artifact and links it from the step summary and the job log's last lines.
 
 ```yaml
 jobs:
@@ -58,6 +58,8 @@ On exit 1 or 2, the Action:
 2. appends the artifact's link to the step summary the CLI wrote;
 3. ends the job log, where a failed check's Details opens, with the run summary's link and the artifact's;
 4. exits with the CLI's code.
+
+A run that passes uploads its report too when a snapshot in it is flaky, so you can see what differed on the first capture: it links the artifact the same way and exits 0.
 
 It needs no permissions beyond `contents: read`, so it works on pull requests from forks. It writes no annotations and caches nothing.
 

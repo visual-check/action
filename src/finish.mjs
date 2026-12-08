@@ -2,8 +2,9 @@ import { appendFileSync } from 'node:fs'
 import { logLinesOf, runSummaryUrlOf, summaryLinkOf } from './links.mjs'
 
 /**
- * The Action's last step, after the report's upload. On a failed run, it appends the artifact's link to the step
- * summary and ends the job log with the run summary's link and the artifact's. It exits with the CLI's code.
+ * The Action's last step, after the report's upload. On a failed run, and on a passing one whose report was uploaded
+ * for its flaky snapshots, it appends the artifact's link to the step summary and ends the job log with the run
+ * summary's link and the artifact's. It exits with the CLI's code.
  */
 function main() {
   const environment = process.env
@@ -11,7 +12,9 @@ function main() {
   const artifactName = environment.VISUAL_CHECK_ARTIFACT_NAME || undefined
   const artifactUrl = environment.VISUAL_CHECK_ARTIFACT_URL || undefined
 
-  if (exitCode === 0) {
+  const passed = exitCode === 0
+
+  if (passed && !artifactUrl) {
     return 0
   }
 
@@ -25,6 +28,10 @@ function main() {
 
   for (const line of logLinesOf({ runSummaryUrl: runSummaryUrlOf(environment), artifactName, artifactUrl })) {
     console.log(line)
+  }
+
+  if (passed) {
+    return 0
   }
 
   return Number.isInteger(exitCode) && exitCode > 0 ? exitCode : 1
